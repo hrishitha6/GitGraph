@@ -1,0 +1,24 @@
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Frontend dependencies and builds
+frontend/node_modules/
+frontend/dist/
+
+# macOS
+.DS_Store
+
+# Temporary test files
+hello.txt
+new.txt
+old.txt
+new_fuzz_case.txt
+old_fuzz_case.txt
+sample.txt
+
+# Editor files
+.vscode/
