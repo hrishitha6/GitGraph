@@ -22,7 +22,6 @@ def get_hunks(base, changed, diff_algorithm=myers_diff):
         replacement = []
 
     for operation, line in edits:
-
         if operation == " ":
             save_hunk()
             old_pos += 1
@@ -40,18 +39,17 @@ def get_hunks(base, changed, diff_algorithm=myers_diff):
             replacement.append(line)
 
     save_hunk()
-
     return hunks
 
 
 def hunks_overlap(a, b):
     """
-    Check whether two changes affect overlapping base positions.
+    Check whether two changes overlap or are close enough
+    to be grouped into the same conflict region.
     """
     a_start, a_end, a_lines = a
     b_start, b_end, b_lines = b
 
-    # Identical changes can safely be applied once.
     if a == b:
         return False
 
@@ -59,16 +57,25 @@ def hunks_overlap(a, b):
     if a_start == a_end and b_start == b_end:
         return a_start == b_start
 
-    # An insertion inside another change conflicts.
-        # An insertion at or inside another change's boundaries conflicts.
+    # An insertion inside or at the boundary of another change.
     if a_start == a_end:
         return b_start <= a_start <= b_end
 
     if b_start == b_end:
         return a_start <= b_start <= a_end
 
-    # Two replacements/deletions conflict if their ranges intersect.
-    return max(a_start, b_start) <= min(a_end, b_end)
+    # Direct overlap.
+    if max(a_start, b_start) <= min(a_end, b_end):
+        return True
+
+    # Changes separated by at most one unchanged base line.
+    if a_end < b_start:
+        return b_start - a_end <= 1
+
+    if b_end < a_start:
+        return a_start - b_end <= 1
+
+    return False
 
 
 def three_way_merge(base, ours, theirs, diff_algorithm=myers_diff):

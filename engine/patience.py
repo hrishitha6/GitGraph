@@ -15,14 +15,11 @@ def find_unique_lines(old, new):
         if old_count[line] == 1
     }
 
-    pairs = [
+    return [
         (old_positions[line], index)
         for index, line in enumerate(new)
         if new_count[line] == 1 and line in old_positions
     ]
-
-    return pairs
-
 
 
 def longest_increasing_subsequence(pairs):
@@ -33,7 +30,7 @@ def longest_increasing_subsequence(pairs):
     tail_indices = []
     previous = [-1] * len(pairs)
 
-    for i, (old_index, new_index) in enumerate(pairs):
+    for i, (old_index, _) in enumerate(pairs):
         position = bisect_left(tails, old_index)
 
         if position == len(tails):
@@ -57,6 +54,10 @@ def longest_increasing_subsequence(pairs):
 
 
 def patience_diff(old, new):
+    """Patience diff with recursive gap processing and Myers fallback."""
+    if old == new:
+        return [(" ", line) for line in old]
+
     pairs = find_unique_lines(old, new)
     anchors = longest_increasing_subsequence(pairs)
 
@@ -69,19 +70,18 @@ def patience_diff(old, new):
 
     for old_index, new_index in anchors:
         result.extend(
-            myers_diff(
+            patience_diff(
                 old[old_start:old_index],
                 new[new_start:new_index]
             )
         )
 
         result.append((" ", old[old_index]))
-
         old_start = old_index + 1
         new_start = new_index + 1
 
     result.extend(
-        myers_diff(old[old_start:], new[new_start:])
+        patience_diff(old[old_start:], new[new_start:])
     )
 
     return result
