@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import CommitGraph from './CommitGraph'
 import './App.css'
 
 const API_URL = 'http://127.0.0.1:8000'
@@ -308,65 +309,37 @@ useEffect(() => {
             </div>
           </section>
 
-          <section className="panel commit-panel" id="history">
-            <div className="panel-heading">
-              <div>
-                <h2>Commit history</h2>
-                <p>Recent activity in this repository</p>
-              </div>
-              <span className="commit-count">
-                Showing {commits.length} recent commits
-              </span>
-            </div>
-
-            <div className="branch-legend">
-              {branches.map((branch) => (
-                <span key={branch.name}>
-                  <i className="legend-main" /> {branch.name}
-                </span>
-              ))}
-            </div>
-
-            <div className="commit-list">
-              {dashboardLoading ? (
-                <p>Loading commit history...</p>
-              ) : commits.length === 0 ? (
-                <p>No commits found.</p>
-              ) : (
-                commits.map((commit, index) => (
-                  <div className="commit-row" key={commit.hash || commit.id}>
-                    <div className="graph-column">
-                      <div
-                        className={`graph-node ${
-                          commit.type === 'merge' ? 'merge-node' : ''
-                        }`}
-                      />
-                      {index !== commits.length - 1 && (
-                        <div className="graph-line" />
-                      )}
-                    </div>
-
-                    <div className="commit-info">
-                      <strong>{commit.message}</strong>
-                      <div className="commit-meta">
-                        <code>{commit.id}</code>
-                        <span>{commit.author}</span>
-                        <span>{commit.time}</span>
-                      </div>
-                    </div>
-
-                    
-
-                    {commit.type === 'merge' && (
-                      <span className="merge-tag">MERGE</span>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          </section>
-
           
+<section className="panel commit-panel" id="history">
+  <div className="panel-heading">
+    <div>
+      <h2>Commit history</h2>
+      <p>Recent activity in this repository</p>
+    </div>
+    <span className="commit-count">
+      Showing {commits.length} recent commits
+    </span>
+  </div>
+
+  <div className="branch-legend">
+    {branches.map((branch) => (
+      <span key={branch.name}>
+        <i className="legend-main" /> {branch.name}
+      </span>
+    ))}
+  </div>
+
+  <div className="commit-list">
+    {dashboardLoading ? (
+      <p>Loading commit history...</p>
+    ) : commits.length === 0 ? (
+      <p>No commits found.</p>
+    ) : (
+      <CommitGraph commits={commits} />
+    )}
+  </div>
+</section>
+
 
 <section className="merge-section" id="merge-lab">
   <div className="panel algorithm-panel">
